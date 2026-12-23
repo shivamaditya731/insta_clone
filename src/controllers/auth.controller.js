@@ -1,5 +1,6 @@
 const crypto=require('crypto');
 const jwt=require('jsonwebtoken');
+const bcrypt=require('bcryptjs');
 const userModel=require('../models/user.model');
 
 async function registerController(req,res) {
@@ -16,7 +17,7 @@ async function registerController(req,res) {
             message:"Username already exists"
         })
     }
-    const hash=crypto.createHash('sha256').update(password).digest('hex');
+    const hash=await bcrypt.hash(password,10);
     const user=await userModel.create({
      username,email,password:hash,bio,profileImage
     })
@@ -54,8 +55,8 @@ async function loginController(req,res) {
             message:"User not found"
         })
     }
-    const hash=crypto.createHash('sha256').update(password).digest('hex');
-    const isPasswordValid=hash==user.password;
+    
+    const isPasswordValid=await bcrypt.compare(password,user.password);
     if(!isPasswordValid){
         return res.status(401).json({
             message:"Password is wrong"
